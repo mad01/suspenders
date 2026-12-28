@@ -6,7 +6,7 @@ COPY cmd ./cmd
 COPY internal ./internal
 RUN CGO_ENABLED=0 GOOS=linux go build -o /suspenders ./cmd/suspenders/
 
-FROM alpine:3.21
+FROM alpine:3.25
 RUN apk add --no-cache bash git
 RUN addgroup -S testgroup && adduser -S testuser -G testgroup
 COPY --from=builder /suspenders /usr/local/bin/suspenders
