@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/mad01/suspenders/internal/config"
 	"github.com/mad01/thismoon/kit/gitloc"
 	"github.com/mad01/thismoon/kit/secretscan"
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
 )
 
 // repoTrust is whether the suppressions in a repo's .suspenders.yaml count.
@@ -20,7 +20,7 @@ type repoTrust struct {
 
 // trustFor reports whether the suppressions in the .suspenders.yaml at path
 // count: the repo that holds the file has an origin remote whose
-// host/owner/repo matches trusted_repos (tools/suspenders/docs/adr/0003).
+// host/owner/repo matches trusted_repos (docs/adr/0003).
 // git reads the remote from the config every linked worktree shares, so a
 // worktree of a trusted repo is trusted too. The entries that add checks
 // count either way.

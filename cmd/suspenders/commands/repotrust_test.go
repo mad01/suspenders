@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mad01/suspenders/internal/config"
+	"github.com/mad01/suspenders/internal/guard"
 	"github.com/mad01/thismoon/kit/secretscan"
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
-	"github.com/mad01/thismoon/tools/suspenders/internal/guard"
 )
 
 const (

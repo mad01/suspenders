@@ -15,7 +15,7 @@ import (
 // sniffBytes and maxFileBytes are the staged guard's rule for a file git
 // shows as binary, so the walk and the guard agree: a NUL byte in the first
 // sniffBytes makes a blob binary, and text over maxFileBytes is skipped and
-// reported (tools/suspenders/docs/adr/0001).
+// reported (docs/adr/0001).
 const (
 	sniffBytes   = 8000
 	maxFileBytes = 1 << 20
@@ -97,7 +97,7 @@ func hasBlob(id string) bool {
 // read returns the blob id names. It judges binary from the first
 // sniffBytes before it reads on, and keeps the content only when keep is set
 // and the blob is text of at most maxFileBytes. A blob git cannot find fails
-// the walk (tools/suspenders/docs/adr/0001).
+// the walk (docs/adr/0001).
 func (r *blobReader) read(id string, keep bool) (blob, error) {
 	b, err := r.readRecord(id, keep)
 	if err != nil {

@@ -1,0 +1,24 @@
+# These files hold secret-shaped samples by design, as test inputs. Suppress
+# scan findings from them instead of changing the samples into dummy values
+# that no rule matches. Each test file is named, so a finding in any other
+# file still shows. The leading "**/" is needed because a plain scan matches
+# absolute paths.
+#
+# The file counts only on a machine whose suspenders config lists
+# github.com/mad01/suspenders under trusted_repos.
+paths:
+  - "**/cmd/suspenders/commands/history_test.go"
+  - "**/cmd/suspenders/commands/repotrust_test.go"
+  - "**/internal/history/rewrite_test.go"
+  - "**/tests/integration/test_history_scan/run_test.sh"
+  - "**/tests/integration/test_hook_blocks_secret/run_test.sh"
+  - "**/tests/integration/test_scan_staged/run_test.sh"
+# The sample key in the README examples, by exact value: any other finding in
+# a README still shows. This file is listed too, because the scan reads it and
+# finds the value on the match line below.
+allowlist:
+  - match: "AKIAIOSFODNN7EXAMPLE"
+    description: sample AWS key ID in the README examples
+    paths:
+      - "**/README.md"
+      - "**/.suspenders.yaml"

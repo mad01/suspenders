@@ -108,7 +108,7 @@ func (g *Guard) stagedAddedLines(repoPath string, changes []stagedChange) ([]str
 
 // binaryChanges returns the changes whose index blob the patch shows only as
 // binary. A binary blob the raw diff does not list would go unread, so it
-// fails the check instead (tools/suspenders/docs/adr/0001).
+// fails the check instead (docs/adr/0001).
 func binaryChanges(changes []stagedChange, binary map[string]bool) ([]stagedChange, error) {
 	var out []stagedChange
 	listed := make(map[string]bool)
@@ -153,7 +153,7 @@ func (g *Guard) binaryAddedLines(repoPath string, changes []stagedChange) ([]str
 // textBlobAddedLines returns the lines c adds when its new blob is text by
 // content, reading c's blobs from blobs in blobIDs order. Text over
 // maxFileBytes is skipped and surfaced, the scanner's bound for a staged
-// blob (tools/suspenders/docs/adr/0001).
+// blob (docs/adr/0001).
 func (g *Guard) textBlobAddedLines(
 	repoPath string,
 	c stagedChange,
@@ -310,7 +310,7 @@ func (s *blobStream) readBlob(id string, keep bool) (blob, error) {
 
 // readBatchHeader reads a "<id> blob <size>" record header and returns the
 // size. An object git cannot find, or one that is not a blob, fails the
-// check (tools/suspenders/docs/adr/0001).
+// check (docs/adr/0001).
 func readBatchHeader(r *bufio.Reader, id string) (int64, error) {
 	header, err := r.ReadString('\n')
 	if err != nil {

@@ -7,7 +7,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
+	"github.com/mad01/suspenders/internal/config"
 )
 
 // runConfigDocString points the global config at a temp XDG home holding

@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mad01/suspenders/internal/config"
 	"github.com/mad01/thismoon/kit/secretscan"
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
 )
 
 // initTestRepo creates a git repo at path so rev-parse resolves a top-level.

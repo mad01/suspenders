@@ -1,0 +1,10 @@
+# Compiled binary (installed into ~/code/bin by `make install`).
+/suspenders
+
+# editor / OS noise
+.DS_Store
+*.swp
+
+# local env
+.envrc
+.env

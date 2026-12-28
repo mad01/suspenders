@@ -1,8 +1,10 @@
 FROM golang:1.27.5-alpine AS builder
 WORKDIR /src
 COPY go.mod go.sum ./
-COPY tools/suspenders ./tools/suspenders
-RUN CGO_ENABLED=0 GOOS=linux go build -o /suspenders ./tools/suspenders/cmd/suspenders/
+COPY *.go operating.md ./
+COPY cmd ./cmd
+COPY internal ./internal
+RUN CGO_ENABLED=0 GOOS=linux go build -o /suspenders ./cmd/suspenders/
 
 FROM alpine:3.21
 RUN apk add --no-cache bash git

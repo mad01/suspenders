@@ -8,7 +8,7 @@ import (
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
+	"github.com/mad01/suspenders/internal/config"
 )
 
 // configReference documents every setting suspenders reads, shipped in the
@@ -32,7 +32,7 @@ scan:
   exclude_rules: []      # rule IDs to suppress globally
 
 guard:                   # internal-reference guard; belt's write-internal-names
-  enabled: false         # guard includes the same names files (docs/adr/0016)
+  enabled: false         # guard includes the same names files (thismoon ADR-0016)
   workspace_dirs:        # dirs scanned for repos; every discovered org/repo
     - ~/workspace        # name and dir basename becomes a blocked name.
                          # Repos inside these dirs are guard-exempt themselves.

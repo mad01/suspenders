@@ -324,7 +324,7 @@ func TestLoadFromIncludeExpandsTilde(t *testing.T) {
 
 // TestLoadFromRejectsBadRepoGlob: an exclude or hook repos glob that does not
 // compile fails the load with the file and the entry named, instead of being
-// skipped by the repo matcher (tools/suspenders/docs/adr/0001).
+// skipped by the repo matcher (docs/adr/0001).
 func TestLoadFromRejectsBadRepoGlob(t *testing.T) {
 	tests := []struct {
 		name string
@@ -378,7 +378,7 @@ func TestLoadFromRejectsBadRepoGlob(t *testing.T) {
 // TestLoadFromRejectsBadFilePattern: a hook file_patterns entry that does not
 // compile fails the load with the file and the entry named, instead of being
 // skipped by the file matcher, which would stop the hook from running
-// (tools/suspenders/docs/adr/0001). The "*.go*[" case has its error after a
+// (docs/adr/0001). The "*.go*[" case has its error after a
 // part that cannot match an empty name.
 func TestLoadFromRejectsBadFilePattern(t *testing.T) {
 	tests := []struct {
@@ -429,7 +429,7 @@ func TestLoadFromRejectsBadFilePattern(t *testing.T) {
 // TestLoadFromRejectsBadGuardPathspec: a guard file_patterns entry git takes
 // but can never match fails the load with the file and the entry named. git
 // passes it without an error, so the guard would skip the files it was meant
-// to cover (tools/suspenders/docs/adr/0001).
+// to cover (docs/adr/0001).
 func TestLoadFromRejectsBadGuardPathspec(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "config.yaml")
 	writeTestFile(t, path, "guard:\n  enabled: true\n  file_patterns: [\"*.go\", \"*.go[\"]\n")

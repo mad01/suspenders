@@ -3,10 +3,12 @@
 **Date:** 2026-12-18
 **Status:** Accepted
 
-**Scope:** `tools/suspenders/cmd/suspenders/commands` (`trustFor`,
-`buildScanner`, `guardConfigFor`, the notice), `tools/suspenders/internal/config`
+**Scope:** `cmd/suspenders/commands` (`trustFor`,
+`buildScanner`, `guardConfigFor`, the notice), `internal/config`
 (`trusted_repos`), and `kit/secretscan` (`IgnoreChecksOnly`,
-`IgnoreConfig.ChecksOnly`). Refines tools/suspenders/docs/adr/0001.
+`IgnoreConfig.ChecksOnly`). Refines docs/adr/0001.
+
+Paths under `kit/` in this record are in the [thismoon](https://github.com/mad01/thismoon) repo, where this tool lived when the record was written.
 
 ## Context
 
@@ -40,7 +42,7 @@ author for a working-tree file, so suspenders cannot ask who wrote it.
 - When it ignores at least one entry, a run prints one line on stderr naming
   the file and the reason. `doctor` shows the trust for the repo it checks.
 - The whole file still parses and compiles in every repo. An entry suspenders
-  ignores but cannot compile fails the run, as tools/suspenders/docs/adr/0001
+  ignores but cannot compile fails the run, as docs/adr/0001
   asks, so a broken file reads the same whatever its trust.
 - A trusted repo's file works as before, with no limit on what it drops.
 

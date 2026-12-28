@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -e
 
-PROJECT_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.." && pwd)
+PROJECT_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)
 IMAGE_NAME="suspenders-integration-test"
 
-docker build -t ${IMAGE_NAME} ${PROJECT_ROOT} -f ${PROJECT_ROOT}/tools/suspenders/Dockerfile
+docker build -t ${IMAGE_NAME} ${PROJECT_ROOT} -f ${PROJECT_ROOT}/Dockerfile
 
 VOLUME_NAME="suspenders-test-history-clean-$(date +%s)"
 docker volume create ${VOLUME_NAME} > /dev/null

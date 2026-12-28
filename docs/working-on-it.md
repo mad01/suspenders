@@ -2,20 +2,46 @@
 
 A task-oriented guide for changing suspenders yourself: building it, running it against a real secret, adding or tuning a detection rule, and debugging a false positive or false negative.
 
-This is the hands-on companion to the [README](../README.md), which holds the reference catalog (every rule, config key, and CLI flag) and the "How it works" walkthrough. When this guide says "the rule tables," it means [README → Detection rules](../README.md#detection-rules). For why staged scanning fails the commit instead of skipping an unreadable file, see [`adr/`](adr/).
+This is the hands-on companion to the [README](../README.md), which holds the reference catalog (every rule, config key, and CLI flag) and the "How it works" walkthrough. When this guide says "the rule tables," it means [README → Detection rules](../README.md#detection-rules). The scanner and its rules are in the shared `kit/secretscan` package of the [thismoon](https://github.com/mad01/thismoon) repo, so every `kit/` path below is a path in a thismoon checkout. For why staged scanning fails the commit instead of skipping an unreadable file, see [`adr/`](adr/).
 
 ## The hands-on loop
 
-Prerequisites: Go 1.27.4+, golangci-lint, and Docker (the last only for integration tests).
+Prerequisites: Go 1.27.5+, golangci-lint, and Docker (the last only for integration tests).
 
 ```sh
 make build              # compile to ./suspenders
-(cd ../.. && tools/suspenders/suspenders scan)   # run the fresh binary against the monorepo
+./suspenders scan       # run the fresh binary against this repo
 make test               # unit tests (fast; no Docker)
 make install            # install to ~/code/bin — the binary your hooks run
 ```
 
-The fixture-path ignores live in the monorepo root `.suspenders.yaml`; `scan` resolves that file from the scan root or, when scanning a subdirectory, from the enclosing git top-level. Scanning from inside `tools/suspenders` therefore still honors the root ignores. They count only when your config lists this repo under `trusted_repos` (`github.com/mad01/thismoon`, or `github.com/mad01/*`); without it the scan and the pre-commit hook report the fixtures and print a line saying the file was ignored.
+The fixture-path ignores live in the root `.suspenders.yaml`; `scan` resolves that file from the scan root or, when scanning a subdirectory, from the enclosing git top-level. They count only when your config lists this repo, so add it before the first scan or commit here:
+
+```yaml
+# ~/.config/suspenders/config.yaml
+trusted_repos:
+  - github.com/mad01/suspenders   # or github.com/mad01/*
+```
+
+Without that entry the scan and the pre-commit hook report the fixtures and print a line saying the file was ignored.
+
+### Working across the two repos
+
+A rule change is a thismoon change. To try it here before it merges, point the module at your thismoon checkout:
+
+```sh
+go mod edit -replace github.com/mad01/thismoon=/path/to/thismoon
+make build              # ./suspenders now carries the changed rules
+go mod edit -dropreplace github.com/mad01/thismoon
+```
+
+Never commit the `replace` line. Once the change is on thismoon's main, pick it up here:
+
+```sh
+go get github.com/mad01/thismoon@main
+go mod tidy
+make test
+```
 
 Keep two binaries straight, because mixing them up is the usual reason a change "doesn't take":
 
@@ -36,13 +62,13 @@ Keep two binaries straight, because mixing them up is the usual reason a change 
 | Redaction of matched secrets | `kit/secretscan/result.go` — `Redact` |
 | The internal-reference guard | `internal/guard/guard.go` |
 | Hook script generation and install/update | `internal/hook/hook.go` |
-| Repo discovery for `--all` | `kit/repofind/finder.go` (shared package at the repo root) |
+| Repo discovery for `--all` | `kit/repofind/finder.go` |
 | CLI commands | `cmd/suspenders/commands/` |
 
 ### Config you will touch
 
-- Global: `~/.config/suspenders/config.yaml`. In the dotfiles setup this path is a symlink from `recipes/suspenders/config.yaml` — edit the file in the dotfiles repo, not the symlink target.
-- Per-repo: `<repo>/.suspenders.yaml` (or `.suspenders.yml`). Holds rule/path/pattern ignores, a repo-scoped allowlist, watch rules, and a `guard` section (allowlist/blocked_words appended to the global guard config). Only a repo in the global `trusted_repos` gets its ignores and allowlists; any other repo gets its watch rules and blocked words alone (tools/suspenders/docs/adr/0003).
+- Global: `~/.config/suspenders/config.yaml`. When a dotfiles repo links this path into place, edit the file in that repo, not the link.
+- Per-repo: `<repo>/.suspenders.yaml` (or `.suspenders.yml`). Holds rule/path/pattern ignores, a repo-scoped allowlist, watch rules, and a `guard` section (allowlist/blocked_words appended to the global guard config). Only a repo in the global `trusted_repos` gets its ignores and allowlists; any other repo gets its watch rules and blocked words alone (docs/adr/0003).
 
 The vocabulary for ignore vs. exclude vs. allowlist vs. safe reference is defined in [`CONTEXT.md`](../CONTEXT.md). Use those terms when you write code, tests, or commit messages.
 
@@ -60,6 +86,8 @@ The vocabulary for ignore vs. exclude vs. allowlist vs. safe reference is define
 One detail decides how you write a pattern: **capture group 1 is the secret.** If your `Pattern` has a `(...)` group, the entropy gate, the filter, and redaction all operate on that group, not the whole match. Wrap the high-entropy token in a group and leave the keyword or prefix outside it — that way `MinEntropy` scores the token, not the literal `password=` text dragging the average down.
 
 ## Add a detection rule
+
+Steps 1 to 3 are in a thismoon checkout, steps 4 and 5 here, with the module pointed at that checkout ([Working across the two repos](#working-across-the-two-repos)).
 
 1. Add the rule to `DefaultRules` in `kit/secretscan/rules.go`. Place specific rules above the generic catch-alls (`url-basic-auth`, `high-entropy-string`) at the end of the slice, so `SkipOverlapping` lets the broad rules defer to yours:
 
@@ -101,7 +129,7 @@ One detail decides how you write a pattern: **capture group 1 is the secret.** I
 4. Run it against a real sample. `suspenders scan <path>` enumerates files with `git ls-files`, so a loose file in `/tmp` is invisible — it has to be tracked or staged in a git repo. Use a throwaway repo and the staged path the hook actually takes:
 
    ```sh
-   make build
+   make install
    tmp=$(mktemp -d) && cd "$tmp" && git init -q
    printf 'token = "acme_aB3kQ...32 real chars..."\n' > leak.txt
    git add leak.txt
@@ -110,7 +138,7 @@ One detail decides how you write a pattern: **capture group 1 is the secret.** I
 
    For a quick check without staging, commit the file and run `suspenders scan` (no flag), which scans tracked files via `ScanDir`.
 
-5. Update the docs. Add the rule to the right table in [README → Detection rules](../README.md#detection-rules). Then bump the rule count in three places if it changed: the README intro and Features list, and `CLAUDE.md`'s opening line. The counts are stated as prose, so they do not update themselves.
+5. Update the docs. Add the rule to the right table in [README → Detection rules](../README.md#detection-rules). Then bump the rule count everywhere it is stated if it changed: the README Features list and Detection rules intro, `CLAUDE.md`'s opening line and module layout, and `architecture.md`. The counts are stated as prose, so they do not update themselves.
 
 ## Tune an existing rule
 
@@ -144,7 +172,7 @@ A false positive is a finding on something that is not a secret. Walk it down in
 A false negative is a real secret the scan missed. The gate order is the checklist — the match died at one of these steps:
 
 1. Is the file even scanned? `ScanDir` and `ScanStaged` only see git-tracked or staged files. Binary files (a null byte in the first 512 bytes) and files over 1 MB are skipped. A secret in an untracked file will not be caught until it is staged.
-2. Does the regex match at all? Test it directly: `grep -nE 'your-pattern' file`, or add a `wantMatch: true` case and run `go test ./kit/secretscan -run TestDefaultRulesDetection` from the repo root. If the regex misses, the rest is moot.
+2. Does the regex match at all? Test it directly: `grep -nE 'your-pattern' file`, or add a `wantMatch: true` case and run `go test ./kit/secretscan -run TestDefaultRulesDetection` in the thismoon checkout. If the regex misses, the rest is moot.
 3. Did a gate drop it? In `scanContent` order: an `ExcludeFiles` glob removed the rule for this filename; `SkipOverlapping` deferred to another rule that then got filtered. Later gates: `MinEntropy` rejected the token as too low-entropy; a `Filter` vetoed it; or an allowlist / `.suspenders.yaml` ignore is suppressing it. Add a print or a focused test through `ScanFile` to see which.
 4. Is it a brand-new secret shape? If no rule covers it, that is an "add a detection rule" task, not a bug. See above.
 
@@ -170,4 +198,4 @@ make lint               # golangci-lint
 make test-integration   # Docker; run when hook behaviour changed
 ```
 
-`make test` and `make lint` are the floor for any change. A change under `kit/secretscan/` also needs `go test ./kit/secretscan/` from the repo root, which `make test` here does not cover. Add `make test-integration` when you touched hook generation or install. This repo's own `.suspenders.yaml` suppresses findings from its fixture-bearing files (the tests, `rules.go`, the README). Keep those fixtures real example tokens, do not swap them for dummies, or the rule tests lose their teeth.
+`make test` and `make lint` are the floor for any change. A change under `kit/secretscan/` also needs `go test ./kit/secretscan/` in the thismoon checkout, which `make test` here does not cover. Add `make test-integration` when you touched hook generation or install. This repo's own `.suspenders.yaml` suppresses findings from the fixture-bearing files it names (three Go test files and three integration scripts) and allows the sample key in the README by its exact value. Keep those fixtures real example tokens, do not swap them for dummies, or the rule tests lose their teeth.

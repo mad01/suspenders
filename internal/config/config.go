@@ -62,7 +62,7 @@ type GuardConfig struct {
 	// name matching, so a sanctioned compound that contains a blocked name
 	// passes while the bare name anywhere else still matches.
 	AllowPhrases []string `yaml:"allow_phrases"`
-	// Include lists shared names files (docs/adr/0016) whose blocked_words,
+	// Include lists shared names files (thismoon ADR-0016) whose blocked_words,
 	// allowlist, and allow_phrases append to the lists above at load time.
 	// A listed file that is missing or does not parse is a load error.
 	Include      []string `yaml:"include"`
@@ -140,7 +140,7 @@ func (c *Config) WithDefaults() *Config {
 // Path returns the default path of the config file:
 // $XDG_CONFIG_HOME/suspenders/config.yaml, else
 // ~/.config/suspenders/config.yaml. An unresolvable home directory is an
-// error, never a path relative to the working directory (docs/adr/0011).
+// error, never a path relative to the working directory (thismoon ADR-0011).
 func Path() (string, error) {
 	return confdir.Path(Component, "config.yaml")
 }
@@ -188,10 +188,10 @@ func Load() (*Config, error) {
 // LoadFrom reads the config from path. A missing file yields the defaults
 // with a nil error; a file that exists but cannot be read or parsed is an
 // error, which the guard entrypoints turn into a failed hook rather than a
-// commit checked against nothing (docs/adr/0010). The names files under
+// commit checked against nothing (thismoon ADR-0010). The names files under
 // guard.include are read here too, and one that is missing or broken is the
 // same kind of error: the guard would otherwise run against a silently
-// shorter list (docs/adr/0016). So is a repo name glob (exclude,
+// shorter list (thismoon ADR-0016). So is a repo name glob (exclude,
 // trusted_repos, a hook's repos), a hook file pattern, or a guard file
 // pattern that does not compile.
 func LoadFrom(path string) (*Config, error) {
@@ -222,7 +222,7 @@ func LoadFrom(path string) (*Config, error) {
 // matcher skips: a skipped exclude glob guards a repo the config opts out, a
 // skipped repos glob or file pattern stops a hook from running, and a guard
 // pathspec git cannot use skips files, all without a word
-// (tools/suspenders/docs/adr/0001).
+// (docs/adr/0001).
 func (c *Config) checkPatterns() error {
 	if err := checkGlobs(c.Exclude); err != nil {
 		return fmt.Errorf("exclude: %w", err)
@@ -246,7 +246,7 @@ func (c *Config) checkPatterns() error {
 
 // TrustsRepo reports whether repo, a host/owner/repo identity from an origin
 // remote, matches a trusted_repos glob, so the suppressions in that repo's
-// .suspenders.yaml count (tools/suspenders/docs/adr/0003). The match ignores
+// .suspenders.yaml count (docs/adr/0003). The match ignores
 // case, as hosts and the usual forges do, and an empty identity matches
 // nothing.
 func (c *Config) TrustsRepo(repo string) bool {

@@ -18,7 +18,7 @@ var charClasses = map[string]bool{
 // checkPathspecs checks the guard's file_patterns, which go to git as
 // pathspecs. git takes a glob it cannot use without an error and matches no
 // file with it, so the guard would skip the files the entry was meant to
-// cover (tools/suspenders/docs/adr/0001). path.Match is no check here: its
+// cover (docs/adr/0001). path.Match is no check here: its
 // bracket rules differ from git's.
 func checkPathspecs(patterns []string) error {
 	for _, p := range patterns {

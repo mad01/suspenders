@@ -12,8 +12,8 @@ import (
 
 	"github.com/fatih/color"
 
+	"github.com/mad01/suspenders/internal/config"
 	"github.com/mad01/thismoon/kit/secretscan"
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
 )
 
 // TestRunHookRun_malformedConfigFails covers finding 8: a present-but-broken
@@ -40,7 +40,7 @@ func TestRunHookRun_malformedConfigFails(t *testing.T) {
 }
 
 // TestRunPreCommit_guardErrorBlocks: a guard check that errors must block the
-// commit like an unreadable staged file does (tools/suspenders/docs/adr/0001),
+// commit like an unreadable staged file does (docs/adr/0001),
 // not warn and let it through. A directory outside any git repo makes the
 // guard's `git diff --cached` fail; the scan is off so only the guard can block.
 func TestRunPreCommit_guardErrorBlocks(t *testing.T) {
