@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/mad01/suspenders/compare/v1.1.0...v1.1.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** bump github.com/mad01/thismoon ([#7](https://github.com/mad01/suspenders/issues/7)) ([79889ad](https://github.com/mad01/suspenders/commit/79889ad2308b2961afba46580949b5981c61ec4d))
+
 ## [1.1.0](https://github.com/mad01/suspenders/compare/v1.0.0...v1.1.0) (2026-12-28)
 
 
