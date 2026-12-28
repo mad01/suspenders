@@ -5,8 +5,8 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/mad01/suspenders/internal/config"
 	"github.com/mad01/thismoon/kit/secretscan"
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
 )
 
 var rootCmd = &cobra.Command{
@@ -34,7 +34,7 @@ func configFilePath() (string, error) {
 // loadConfig reads that file. A missing one yields the in-memory defaults;
 // a present one that cannot be parsed is an error every caller propagates,
 // so a broken config fails the command instead of running it unguarded
-// (docs/adr/0010).
+// (thismoon ADR-0010).
 func loadConfig() (*config.Config, error) {
 	path, err := configFilePath()
 	if err != nil {

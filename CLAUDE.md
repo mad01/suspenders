@@ -1,6 +1,6 @@
 # suspenders, offline git secret scanner and hook orchestrator
 
-A Go CLI tool for offline git secret scanning and hook orchestration. Detects checked-in secrets using 86 built-in content rules plus 7 filename rules, manages pre-commit and post-merge hooks across repositories, and guards against leaking internal repository names into public repos. `suspenders history scan` runs the same checks over every commit on the public branch (attributed to the introducing commit); `suspenders history clean` rewrites history to remove flagged strings via a native fast-export/fast-import pipeline (see tools/suspenders/docs/adr/0002). Strings can be blanket-replaced with `***REDACTED***` or mapped to specific replacements via a replace table (`--replace-map` / config `history.replace_table`); table entries are processed longest-key-first to avoid partial matches. Files that are secrets wholesale (key/token files) are redacted in place via `--redact-file` globs / config `history.redact_files`. The blob content becomes `***REDACTED***` in every commit while the path stays in the tree. Auto-collected file-name findings feed this list.
+A Go CLI tool for offline git secret scanning and hook orchestration. Detects checked-in secrets using 86 built-in content rules plus 7 filename rules, manages pre-commit and post-merge hooks across repositories, and guards against leaking internal repository names into public repos. `suspenders history scan` runs the same checks over every commit on the public branch (attributed to the introducing commit); `suspenders history clean` rewrites history to remove flagged strings via a native fast-export/fast-import pipeline (see docs/adr/0002). Strings can be blanket-replaced with `***REDACTED***` or mapped to specific replacements via a replace table (`--replace-map` / config `history.replace_table`); table entries are processed longest-key-first to avoid partial matches. Files that are secrets wholesale (key/token files) are redacted in place via `--redact-file` globs / config `history.redact_files`. The blob content becomes `***REDACTED***` in every commit while the path stays in the tree. Auto-collected file-name findings feed this list.
 
 ## Module layout
 
@@ -37,6 +37,10 @@ internal/
                              WithDefaults, Write, ExpandPath; LoadFrom reads the
                              guard.include names files via kit/internalnames
                              Types: ScanConfig, GuardConfig, HistoryConfig, ExternalHook, HooksConfig
+  gittest/
+    gittest.go               TestMain body for packages whose tests run git: drops
+                             inherited GIT_ variables, turns the global and
+                             system git config off
   guard/
     guard.go                 Internal-reference guard: CollectNames, Check (staged diff),
                              CheckDir (tracked working-tree files), StagedFiles
@@ -61,9 +65,12 @@ internal/
                              Update, IsInstalled, NeedsUpdate, Status
                              Event type: PreCommit, PostMerge
 
-Makefile                     part of module github.com/mad01/thismoon (no own go.mod)
+recipes/suspenders/          the ralph recipe: builds and installs the binary
+docs/adr/                    decision records for this repo (see Decision records)
+go.mod                       module github.com/mad01/suspenders; kit/ and buildinfo
+                             come from the github.com/mad01/thismoon module
 
-kit/secretscan/              the scanner, at the repo root (shared package)
+thismoon kit/secretscan/     the scanner, in the thismoon repo (shared package)
   rules.go                   86 content rules (DefaultRules) + 7 filename rules (DefaultFileRules)
                              Rule fields: MinEntropy, ExcludeFiles, SkipOverlapping, Filter
   scanner.go                 New, ScanDir, ScanStaged (reads the index through staged.go),
@@ -77,8 +84,9 @@ kit/secretscan/              the scanner, at the repo root (shared package)
 
 The secret scanner lives in the shared
 `github.com/mad01/thismoon/kit/secretscan` package so other components can
-scan with the same rules. Its tests run with `go test ./kit/secretscan/`
-from the repo root; `make test` here does not reach them.
+scan with the same rules. It lives in the thismoon repo, and so do its
+tests: a rule change lands there first, and this repo picks it up with a
+bump of the module in `go.mod` (docs/working-on-it.md has the steps).
 
 Repository discovery and remote parsing live in the shared
 `github.com/mad01/thismoon/kit/repofind` package (Find with 32 concurrent
@@ -86,7 +94,8 @@ workers, IsRepo, InsideWorkTree, ParseRemote, and GitCommand, the hardened
 git runner the scanner and guard use). It is shared with belt so the
 pre-commit guard and the write-time firewall derive the same names. Both
 read their hand-written name lists from the same names files through
-`github.com/mad01/thismoon/kit/internalnames` (docs/adr/0016). Blocked-
+`github.com/mad01/thismoon/kit/internalnames`
+([thismoon ADR-0016](https://github.com/mad01/thismoon/blob/main/docs/adr/0016-internal-names-one-source.md)). Blocked-
 commit events go through `github.com/mad01/thismoon/kit/notify`
 (`EmitSync`; the hook process exits immediately after).
 
@@ -117,7 +126,7 @@ Any non-zero exit from a step blocks the git operation (for pre-commit) or logs 
 - Hook scripts call `suspenders hook run <event>`, not `suspenders scan` directly
 - Hook scripts chain to `<event>.backup` (foreign hook preserved at install) before running suspenders
 - Per-repo overrides via `.suspenders.yaml` or `.suspenders.yml` (ignore rules, paths, patterns, allowlist, and a `guard` section whose allowlist/blocked_words append to the global guard config). Resolved from the scan root or the enclosing git top-level (`repoConfigPath` in commands/scan.go)
-- A repo file's suppressions (`rules`, `paths`, `patterns`, `allowlist`, `guard.allowlist`) count only when the repo's origin remote, as `host/owner/repo`, matches a global `trusted_repos` glob (`trustFor` in commands/repotrust.go, tools/suspenders/docs/adr/0003). Any other repo gets the file's `watch` and `guard.blocked_words` only (`secretscan.Scanner.IgnoreChecksOnly`, `IgnoreConfig.ChecksOnly`) and one stderr line naming the file
+- A repo file's suppressions (`rules`, `paths`, `patterns`, `allowlist`, `guard.allowlist`) count only when the repo's origin remote, as `host/owner/repo`, matches a global `trusted_repos` glob (`trustFor` in commands/repotrust.go, docs/adr/0003). Any other repo gets the file's `watch` and `guard.blocked_words` only (`secretscan.Scanner.IgnoreChecksOnly`, `IgnoreConfig.ChecksOnly`) and one stderr line naming the file
 - The scanner's, the guard's, the history walk's, the trust lookup's and post-merge's file-list git calls go through `repofind.GitCommand` (fsmonitor and hooks off, no lazy fetch): a scanned tree's `.git/config` is its author's. The `history clean` rewrite (`internal/history/clean.go`) and hook install (`internal/hook/hook.go`, which needs the real `core.hooksPath`) still run plain git
 - Guard allowlist filtering and name dedup are case-insensitive, matching the case-insensitive matcher
 - Guard name sources: `guard.include` lists shared names files whose `blocked_words`, `allowlist`, and `allow_phrases` append to the config's own lists at load time (`loadIncludes` in config.go). A listed file that is missing, has an unknown key, or does not parse fails the load like a broken config, so the hook fails closed. Per-repo overrides layer on top of the merged lists.
@@ -186,7 +195,7 @@ make lint                # run golangci-lint
 make fmt                 # format source with golines & gofumpt
 ```
 
-Build metadata is embedded via `-ldflags` into the shared `github.com/mad01/thismoon/buildinfo` package by `buildinfo.mk` (short HEAD commit, full commit, the newest `suspenders/v*` tag, and the build time). It is read by `suspenders version` and printed at the top of `suspenders doctor`.
+Build metadata is embedded via `-ldflags` into the shared `github.com/mad01/thismoon/buildinfo` package by `buildinfo.mk` (short HEAD commit, full commit, the newest `v*` tag, and the build time). It is read by `suspenders version` and printed at the top of `suspenders doctor`.
 
 ## Commands
 
@@ -210,13 +219,19 @@ Build metadata is embedded via `-ldflags` into the shared `github.com/mad01/this
   modes, the overrides that exist, and version-skew checks. Keep those facts
   there, not here.
 - **Version probe convention.** `suspenders version -o json` returns the shared four-key build metadata object (`version`, `commit`, `tag`, `build_time`, every key present and `""` when unknown) from `github.com/mad01/thismoon/buildinfo`. Plain `suspenders version` stays a bare token — status parses it as one; it used to print `suspenders <sha>` (two tokens), which broke that convention, so anything still parsing the old two-token line needs updating.
-- **Keep the fixture-bearing paths in this component real.** The monorepo root `.suspenders.yaml` suppresses scan findings under `tools/suspenders/` (`*_test.go`, `rules.go`, `tests/integration/**`, `README.md`) and `kit/secretscan/` (`*_test.go`, `rules.go`). These are secret-shaped fixtures by design; don't replace them with dummy values, or the tests stop exercising real detection. That file counts only on a machine whose config lists `github.com/mad01/thismoon` (or `github.com/mad01/*`) under `trusted_repos`.
+- **Keep the fixture-bearing files real.** The root `.suspenders.yaml` suppresses scan findings in the files it names: three Go test files and the `run_test.sh` of `test_history_scan`, `test_hook_blocks_secret` and `test_scan_staged`. The sample key in `README.md` is allowed by its exact value, so any other finding in a README still shows. A new test file with samples needs its own line there and in `.github/secret_scanning.yml`; a new README sample needs an `allowlist` entry. These are secret-shaped fixtures by design; don't replace them with dummy values, or the tests stop exercising real detection. That file counts only on a machine whose config lists `github.com/mad01/suspenders` (or `github.com/mad01/*`) under `trusted_repos`; anywhere else the scan and the pre-commit hook report the samples.
+
+## Decision records
+
+This repo's records live in `docs/adr/NNNN-slug.md`, and code and docs point at one as `docs/adr/NNNN`. A record that governs thismoon as a whole or several of its tools stays in thismoon: a code comment names it `thismoon ADR-NNNN`, and a doc links that text to the record on GitHub.
 
 ## See also
 
-- Recipe: `recipes/suspenders/recipe.toml` — public layer only (binary build/install); the config overlay and hook install/uninstall wiring stay in the consuming repo's companion recipe (docs/adr/0006).
+- Recipe: `recipes/suspenders/recipe.toml` in this repo (binary build and install; wave 0), loaded by ralph from the `suspenders` recipe source; `recipes/suspenders/CLAUDE.md` has the details. The config overlay and hook install/uninstall wiring stay in the consuming repo's companion recipe ([thismoon ADR-0006](https://github.com/mad01/thismoon/blob/main/docs/adr/0006-recipe-layering-and-platform-deps.md)).
 - `README.md`: user-facing reference; install, usage, full config schema, detection rule catalog.
 - `CONTEXT.md`: domain vocabulary (allowlist vs. safe references vs. blocked name; ignore vs. rule exclusion vs. rule ignore).
 - `docs/working-on-it.md`: hands-on guide; build loop, add/tune a rule, debug a false positive/negative.
 - `docs/history-clean.md`: step-by-step walkthrough of the history rewrite.
-- `docs/adr/0001-fail-closed-staged-scanning.md`, `docs/adr/0002-native-history-rewrite.md`: design decisions.
+- `docs/adr/0001-fail-closed-staged-scanning.md`, `docs/adr/0002-native-history-rewrite.md`, `docs/adr/0003-repo-file-suppresses-only-in-trusted-repos.md`: design decisions.
+- `docs/releasing.md`: how a release is cut, and the repo settings the workflows need.
+- `llms.txt`: the docs index; CI fails when a link in it is dead.

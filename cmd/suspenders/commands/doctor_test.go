@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
+	"github.com/mad01/suspenders/internal/config"
 )
 
 // xdgConfig points config.Path() at a temp XDG home, holding content as the

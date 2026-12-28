@@ -10,15 +10,15 @@ import (
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 
+	"github.com/mad01/suspenders/internal/config"
+	"github.com/mad01/suspenders/internal/guard"
 	"github.com/mad01/thismoon/kit/repofind"
 	"github.com/mad01/thismoon/kit/secretscan"
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
-	"github.com/mad01/thismoon/tools/suspenders/internal/guard"
 )
 
 // skipCollector accumulates files the scanner or guard skipped (too large,
 // unreadable, a submodule pointer) so they surface as one aggregated note
-// rather than one stderr line each (tools/suspenders/docs/adr/0001). Safe for
+// rather than one stderr line each (docs/adr/0001). Safe for
 // concurrent use, as secretscan asks of an OnSkip callback.
 type skipCollector struct {
 	mu    sync.Mutex
@@ -85,7 +85,7 @@ func runScan(cmd *cobra.Command, args []string) error {
 	}
 
 	// A broken config fails the scan instead of silently scanning without
-	// the configured guard, watch rules, and allowlist (docs/adr/0010).
+	// the configured guard, watch rules, and allowlist (thismoon ADR-0010).
 	cfg, err := loadConfig()
 	if err != nil {
 		return err
@@ -192,7 +192,7 @@ func printBlockedNames(findings []guard.Finding) {
 // and the pre-commit hook build through here so the two paths detect
 // identically.
 // A watch rule or allowlist entry that does not compile is an error naming
-// the config file, never a skip (tools/suspenders/docs/adr/0001).
+// the config file, never a skip (docs/adr/0001).
 func buildScanner(root string, cfg *config.Config) (*secretscan.Scanner, error) {
 	rules := append([]secretscan.Rule{}, secretscan.DefaultRules...)
 	if cfg != nil {
@@ -260,7 +260,7 @@ func repoConfigPath(root string) string {
 // is trusted (trustFor). An untrusted repo's allowlist would unblock names
 // the user's own config blocks. A per-repo file that exists but cannot be
 // read or parsed is an error, not a fallback to the global lists, which
-// would drop the names that repo guards (tools/suspenders/docs/adr/0001).
+// would drop the names that repo guards (docs/adr/0001).
 func guardConfigFor(root string, cfg *config.Config) (config.GuardConfig, error) {
 	gcfg := cfg.Guard
 	p := repoConfigPath(root)

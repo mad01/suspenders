@@ -12,12 +12,12 @@ import (
 	"github.com/gobwas/glob"
 	"github.com/spf13/cobra"
 
+	"github.com/mad01/suspenders/internal/config"
+	"github.com/mad01/suspenders/internal/guard"
+	"github.com/mad01/suspenders/internal/hook"
 	"github.com/mad01/thismoon/kit/notify"
 	"github.com/mad01/thismoon/kit/repofind"
 	"github.com/mad01/thismoon/kit/secretscan"
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
-	"github.com/mad01/thismoon/tools/suspenders/internal/guard"
-	"github.com/mad01/thismoon/tools/suspenders/internal/hook"
 )
 
 var hookAll bool
@@ -96,7 +96,7 @@ func configuredEvents(cfg *config.Config) []hook.Event {
 func runHookInstall(cmd *cobra.Command, args []string) error {
 	mgr := hook.New()
 	// A broken config must fail the command, not silently disable the guard
-	// and external hooks (docs/adr/0010).
+	// and external hooks (thismoon ADR-0010).
 	cfg, err := loadConfig()
 	if err != nil {
 		return err
@@ -267,7 +267,7 @@ func runHookRun(cmd *cobra.Command, args []string) error {
 	}
 
 	// Fail the hook run on a present-but-broken config rather than silently
-	// running with the guard and external hooks disabled (docs/adr/0010).
+	// running with the guard and external hooks disabled (thismoon ADR-0010).
 	cfg, err := loadConfig()
 	if err != nil {
 		return err
@@ -322,7 +322,7 @@ func runPreCommit(root string, cfg *config.Config) error {
 		findings, err := stagedGuardCheck(root, cfg, skips)
 		if err != nil {
 			// A guard that cannot run blocks the commit, like an unreadable
-			// staged file (tools/suspenders/docs/adr/0001).
+			// staged file (docs/adr/0001).
 			return fmt.Errorf("guard check failed: %w (commit blocked; fix the cause and "+
 				"commit again, or bypass with git commit --no-verify)", err)
 		}

@@ -2,8 +2,7 @@ BIN      ?= suspenders
 PREFIX   ?= $(HOME)/code/bin
 DEST     := $(PREFIX)/$(BIN)
 
-COMPONENT := suspenders
-include ../../buildinfo.mk
+include buildinfo.mk
 
 .PHONY: build install resign clean test test-integration tidy fmt lint
 

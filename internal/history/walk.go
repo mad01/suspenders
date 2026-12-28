@@ -446,7 +446,7 @@ func (p *diffParser) newFile(path string) error {
 }
 
 // binaryFile visits the lines a file diff adds when git showed it only as
-// "Binary files ... differ" (tools/suspenders/docs/adr/0001).
+// "Binary files ... differ" (docs/adr/0001).
 func (p *diffParser) binaryFile() error {
 	if p.v.OnAddedLine == nil {
 		return nil
@@ -471,7 +471,7 @@ func (p *diffParser) binaryFile() error {
 }
 
 // skip surfaces a file the walk did not read: to OnSkip when set, otherwise
-// to stderr, so it is never silent (tools/suspenders/docs/adr/0001).
+// to stderr, so it is never silent (docs/adr/0001).
 func (p *diffParser) skip(path, reason string) error {
 	if p.v.OnSkip != nil {
 		return p.v.OnSkip(p.current, path, reason)

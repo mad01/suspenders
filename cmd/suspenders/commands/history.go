@@ -12,10 +12,10 @@ import (
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 
+	"github.com/mad01/suspenders/internal/config"
+	"github.com/mad01/suspenders/internal/guard"
+	"github.com/mad01/suspenders/internal/history"
 	"github.com/mad01/thismoon/kit/secretscan"
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
-	"github.com/mad01/thismoon/tools/suspenders/internal/guard"
-	"github.com/mad01/thismoon/tools/suspenders/internal/history"
 )
 
 // commitMessagePath is the pseudo-path findings in commit messages carry.
@@ -155,7 +155,7 @@ func (h *historyFindings) addSecrets(c history.Commit, ff []secretscan.Finding) 
 
 // addBlocked records blocked-name matches, deduplicated by exact string, so
 // every casing is collected as its own replacement
-// (tools/suspenders/docs/adr/0002).
+// (docs/adr/0002).
 func (h *historyFindings) addBlocked(c history.Commit, matches []string) {
 	if len(matches) == 0 {
 		return
@@ -184,7 +184,7 @@ func scanHistory(root string, cfg *config.Config, ref string) (*historyFindings,
 	g, err := newHistoryGuard(root, cfg, ref)
 	if err != nil {
 		// A guard that cannot run fails the walk instead of skipping the
-		// blocked names (tools/suspenders/docs/adr/0001).
+		// blocked names (docs/adr/0001).
 		return nil, fmt.Errorf("guard check failed: %w (fix the cause and run again)", err)
 	}
 	results := newHistoryFindings()
@@ -318,7 +318,7 @@ func runHistoryScan(cmd *cobra.Command, args []string) error {
 }
 
 // printHistorySkips lists the files the walk did not read on stderr, so a
-// clean result never hides them (tools/suspenders/docs/adr/0001).
+// clean result never hides them (docs/adr/0001).
 func printHistorySkips(skipped []string) {
 	if len(skipped) == 0 {
 		return

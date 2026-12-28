@@ -53,7 +53,7 @@ func runVersion(t *testing.T, args ...string) string {
 // must emit the shared four-key build metadata object so a single probe parses
 // any sibling tool's build identity uniformly.
 func TestVersionCmd_JSONShape(t *testing.T) {
-	setBuildInfo(t, "abc1234", "abc1234def5678", "suspenders/v1.2.3", "2026-08-13T10:00:00Z")
+	setBuildInfo(t, "abc1234", "abc1234def5678", "v1.2.3", "2026-08-13T10:00:00Z")
 
 	out := runVersion(t, "-o", "json")
 
@@ -64,7 +64,7 @@ func TestVersionCmd_JSONShape(t *testing.T) {
 	want := map[string]string{
 		"version":    "abc1234",
 		"commit":     "abc1234def5678",
-		"tag":        "suspenders/v1.2.3",
+		"tag":        "v1.2.3",
 		"build_time": "2026-08-13T10:00:00Z",
 	}
 	if len(got) != len(want) {
@@ -81,7 +81,7 @@ func TestVersionCmd_JSONShape(t *testing.T) {
 // output is the version and nothing else. A second token (the tool name, as
 // suspenders once printed) breaks the probes that parse the line as a version.
 func TestVersionCmd_TextIsBareToken(t *testing.T) {
-	setBuildInfo(t, "abc1234", "abc1234def5678", "suspenders/v1.2.3", "2026-08-13T10:00:00Z")
+	setBuildInfo(t, "abc1234", "abc1234def5678", "v1.2.3", "2026-08-13T10:00:00Z")
 
 	got := strings.TrimSpace(runVersion(t))
 

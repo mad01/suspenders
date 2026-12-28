@@ -2,6 +2,8 @@
 
 **Status:** Accepted, amended 2026-12-06, 2026-12-09 and 2026-12-18
 
+Paths under `kit/` in this record are in the [thismoon](https://github.com/mad01/thismoon) repo, where this tool lived when the record was written.
+
 A staged file that cannot be read from the git index (`git show :<path>` fails) blocks the commit with an error — it is never skipped with a warning. The file the scanner fails to read is exactly the file that could carry a secret unchecked, so completeness wins over availability. The explicit, auditable override is `git commit --no-verify`; silent skipping would weaken the guarantee every installed hook relies on without anyone noticing.
 
 ## Amendment (2026-12-06)
@@ -16,7 +18,7 @@ Some files are skipped by design, and a skip is surfaced, never silent. The reas
 - A file that passes those checks and then fails to read is an error, not a skip.
 - A line over 8 MiB (`maxLineBytes`) fails the scan instead of being skipped.
 
-The scanner side lives in `kit/secretscan/scanner.go`, the guard side in `internal/guard/guard.go`. The skip rule came in with the import commit 2673dee8 (2026-07-07). Recorded from the code on 2026-12-06; the decision is older. The alternatives were not recorded.
+The scanner side lives in `kit/secretscan/scanner.go`, the guard side in `internal/guard/guard.go`. The skip rule came in with thismoon commit 2673dee8 (2026-07-07). Recorded from the code on 2026-12-06; the decision is older. The alternatives were not recorded.
 
 A guard check that returns an error is the same case. The pre-commit hook blocks the commit with that error and names `git commit --no-verify` as the override; it no longer prints a warning and lets the commit through. `history scan`, and `history clean` when it finds its replacements by scanning, stop with the error instead of walking history without the blocked names, so a clean never rewrites history while leaving those names in place. A repo's `.suspenders.yaml` that cannot be parsed is the same case: the guard config cannot be built without it, so these commands and `scan` stop with an error naming the file instead of guarding with the global lists alone, and `doctor` reports it as a failed check. A watch pattern, allowlist glob, or ignore glob that does not compile, in the global config or the per-repo file, is an error too, never a skipped entry. A skipped watch rule weakens the scan; a skipped allowance or ignore glob only makes it stricter, but would do nothing without anyone being told, so it fails the same way rather than warning.
 
@@ -62,4 +64,4 @@ The walk stops `git log` when a callback fails. It used to wait for git to exit,
 
 ## Amendment (2026-12-18)
 
-In a repo the user's `trusted_repos` does not list, the scan and the guard ignore the suppressions in its `.suspenders.yaml` (tools/suspenders/docs/adr/0003). They still compile them. An `allowlist` glob or a `paths` glob that does not compile fails the run there too, as in a trusted repo, so a broken file reads the same whatever its trust (`applyIgnoreConfig` in `kit/secretscan/scanner.go`).
+In a repo the user's `trusted_repos` does not list, the scan and the guard ignore the suppressions in its `.suspenders.yaml` (docs/adr/0003). They still compile them. An `allowlist` glob or a `paths` glob that does not compile fails the run there too, as in a trusted repo, so a broken file reads the same whatever its trust (`applyIgnoreConfig` in `kit/secretscan/scanner.go`).

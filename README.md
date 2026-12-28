@@ -2,7 +2,7 @@
 
 A fast, offline git secret scanner and hook orchestrator. Suspenders detects checked-in tokens, passwords, API keys, private keys, and certificates across your repositories. It installs git hooks that block secrets before they reach a remote, guards against leaking internal repository names into public repos, and runs user-defined hook scripts. It can also rewrite git history to remove a secret that already made it into a commit.
 
-Named for the layer it adds: belt ([`tools/belt`](../belt/)) holds up the agent session, denying risky tool calls before anything reaches git; suspenders holds up git itself. Each tool reads only its own config. Both derive their internal-name list the same way from the same shared names files (`guard.include` here, `internal_names.include` in belt; docs/adr/0016), so the two layers agree by construction. belt only sees what an agent does; suspenders also catches what you type.
+Named for the layer it adds: [belt](https://github.com/mad01/belt) holds up the agent session, denying risky tool calls before anything reaches git; suspenders holds up git itself. Each tool reads only its own config. Both derive their internal-name list the same way from the same shared names files (`guard.include` here, `internal_names.include` in belt; [thismoon ADR-0016](https://github.com/mad01/thismoon/blob/main/docs/adr/0016-internal-names-one-source.md)), so the two layers agree by construction. belt only sees what an agent does; suspenders also catches what you type.
 
 ## Quickstart
 
@@ -39,7 +39,8 @@ Two things the defaults don't do:
   something new, or `suspenders hook install --all` to sweep every
   discovered repo. On a ralph-managed machine, a companion recipe in your
   config repo can run the sweep on every `ralph up` (the post-install wiring
-  pattern; see `docs/adr/0006` and `examples/dotfiles/` at the repo root).
+  pattern; see [thismoon ADR-0006](https://github.com/mad01/thismoon/blob/main/docs/adr/0006-recipe-layering-and-platform-deps.md)
+  and thismoon's [`examples/dotfiles/`](https://github.com/mad01/thismoon/tree/main/examples/dotfiles)).
 
 ## When a block is wrong
 
@@ -87,9 +88,9 @@ answer different questions:
   scanned and guarded; only its own file's suppressions stop counting.
 
 The session-side twin has the same shape: belt's repo scoping (allowlists by
-canonical `host/owner/repo`, path excludes) is documented in
-[`tools/belt/docs/hooks.md`](../belt/docs/hooks.md), "Overriding, allowing,
-and disabling".
+canonical `host/owner/repo`, path excludes) is documented in the
+[belt](https://github.com/mad01/belt) repo, in its hooks doc under
+"Overriding, allowing, and disabling".
 
 ## Features
 
@@ -167,12 +168,12 @@ Each hook file includes a SHA-256 checksum of its body (excluding the version li
 
 The `--all` flag walks every directory in `config.yaml`'s `dirs` array, discovers git repositories with 32 concurrent workers, extracts the `org/repo` name from each remote origin URL, and filters out repos matching `exclude` globs.
 
-Discovery runs through the shared [`kit/repofind`](../../kit/repofind/README.md) package, and suspenders uses it for two separate walks with two separate config lists:
+Discovery runs through the shared [`kit/repofind`](https://github.com/mad01/thismoon/blob/main/kit/repofind/README.md) package from the thismoon module, and suspenders uses it for two separate walks with two separate config lists:
 
 - `dirs` answers "which repos do I manage": `hook install --all` installs hooks into every repo found here (minus `exclude` globs).
 - `guard.workspace_dirs` answers "which names are internal": every repo found here contributes its org segment, repo segment, and checkout directory basename as three separate blocked names, never the combined `org/repo` form.
 
-belt's `write-internal-names` guard runs the same walk over the same package from its own `internal_names` config section (same derivation, standalone configs, docs/adr/0010). Both tools list the same shared names files for their hand-written entries (`guard.include` here, docs/adr/0016). That is what keeps the write-time and commit-time block lists in step without anyone copying entries between two configs. The block list is derived fresh on every run and never persisted: a config file enumerating internal names would itself be the leak.
+belt's `write-internal-names` guard runs the same walk over the same package from its own `internal_names` config section (same derivation, standalone configs, [thismoon ADR-0010](https://github.com/mad01/thismoon/blob/main/docs/adr/0010-standalone-guard-tool-configs.md)). Both tools list the same shared names files for their hand-written entries (`guard.include` here, [thismoon ADR-0016](https://github.com/mad01/thismoon/blob/main/docs/adr/0016-internal-names-one-source.md)). That is what keeps the write-time and commit-time block lists in step without anyone copying entries between two configs. The block list is derived fresh on every run and never persisted: a config file enumerating internal names would itself be the leak.
 
 ## Install
 
@@ -186,7 +187,23 @@ To build a local binary without installing:
 make build      # outputs to ./suspenders
 ```
 
-Pre-built binaries ship as `suspenders/vX.Y.Z` releases of the thismoon monorepo for Linux and macOS (amd64/arm64), with checksums and cosign signatures.
+### With mise
+
+[mise](https://mise.jdx.dev) installs the released binary, macOS arm64 only:
+
+```sh
+mise use -g github:mad01/suspenders
+```
+
+mise installs the binary and nothing else. Run `suspenders hook install --all` afterwards to put the hooks in your repos; the config file is optional ([Quickstart](#quickstart)).
+
+### With ralph
+
+On a machine managed by [ralph](https://github.com/mad01/ralph), the recipe in `recipes/suspenders/` builds and installs suspenders. Load this repo as a remote recipe source named `suspenders`; [the recipe's `CLAUDE.md`](recipes/suspenders/CLAUDE.md) shows the stanza. The recipe installs only the binary: the config and the hook sweep come from your own dotfiles.
+
+### From a release
+
+Each release, tagged `vX.Y.Z`, carries the binary for macOS on Apple Silicon as `suspenders_vX.Y.Z_darwin_arm64.tar.gz`, a `checksums.txt`, and `checksums.txt.bundle`, a keyless cosign signature of the checksums. [docs/releasing.md](docs/releasing.md#verifying-a-download) shows how to verify a download. Releases up to 1.0.0 came from the [thismoon](https://github.com/mad01/thismoon) repo, tagged `suspenders/vX.Y.Z`.
 
 ## Usage
 
@@ -615,7 +632,7 @@ Blocked words are matched case-insensitively as literal strings, so an entry can
 
 #### Shared names files
 
-The hand-written lists (`blocked_words`, `allowlist`, `allow_phrases`) can live in names files outside either tool's config, listed under `guard.include`. A names file holds exactly those three keys. Each listed file's lists are appended to the config's own at load time, in include order, and per-repo `.suspenders.yaml` overrides layer on top of the merged result. belt lists the same files under `internal_names.include`, so one edit reaches both guards (docs/adr/0016); `workspace_dirs` stays in each tool's own config because the directories differ per tool and per machine.
+The hand-written lists (`blocked_words`, `allowlist`, `allow_phrases`) can live in names files outside either tool's config, listed under `guard.include`. A names file holds exactly those three keys. Each listed file's lists are appended to the config's own at load time, in include order, and per-repo `.suspenders.yaml` overrides layer on top of the merged result. belt lists the same files under `internal_names.include`, so one edit reaches both guards ([thismoon ADR-0016](https://github.com/mad01/thismoon/blob/main/docs/adr/0016-internal-names-one-source.md)); `workspace_dirs` stays in each tool's own config because the directories differ per tool and per machine.
 
 A listed file that is missing, carries an unknown key, or does not parse fails the load the way a broken config does. `hook run`, `scan`, and `doctor` stop with an error naming the file. A misspelled key or a lost file would otherwise guard nothing. `suspenders doctor` prints each include with the counts it contributed, and `suspenders config` shows the merged lists.
 
@@ -713,7 +730,9 @@ trusted_repos:
 
 An entry is a glob over `host/owner/repo`, read from the repo's origin remote and matched without regard to case; `*` stops at `/`. git reads the remote from the config every linked worktree shares, so a worktree of a trusted repo is trusted too. In any other repo, and in one with no origin remote, suspenders ignores those five keys and prints one line on stderr naming the file and the reason. `watch` and `guard.blocked_words` only add checks, so they apply in every repo. `suspenders doctor` shows whether the repo is trusted.
 
-Trust is by name. A copied or extracted tree can claim any remote in its own `.git/config`, so `trusted_repos` says which names you vouch for, not where a tree came from (tools/suspenders/docs/adr/0003).
+Trust is by name. A copied or extracted tree can claim any remote in its own `.git/config`, so `trusted_repos` says which names you vouch for, not where a tree came from (docs/adr/0003).
+
+This repo is no exception. Its own `.suspenders.yaml` suppresses findings in the files that hold secret-shaped samples, and it takes effect only on a machine whose `trusted_repos` lists `github.com/mad01/suspenders` (or `github.com/mad01/*`). Add that entry before you scan or commit in a checkout of this repo; without it those samples are reported and block the commit.
 
 A `.suspenders.yaml` that does not parse is an error, not a fallback to the global config: the pre-commit hook blocks the commit, `scan` and the history commands stop, and `suspenders doctor` marks the file BROKEN. Each error names the file and the parse error. Fix the YAML and run again; `git commit --no-verify` skips the hook for one commit.
 
@@ -744,7 +763,7 @@ To work on suspenders by hand (add or tune a detection rule, test it against a r
 
 ### Prerequisites
 
-- Go 1.27.4+
+- Go 1.27.5+
 - [golangci-lint](https://golangci-lint.run/usage/install/) (for linting)
 - Docker (for integration tests)
 
@@ -774,11 +793,12 @@ internal/
   config/config.go              # global config (~/.config/suspenders/config.yaml)
   guard/guard.go                # internal-reference guard (workspace name scanning)
   hook/hook.go                  # hook script generation, install/update/uninstall
-  repo/finder.go                # concurrent repository discovery
+  gittest/gittest.go            # test helper: global and system git config off
+  history/                      # history walk and rewrite
 tests/integration/              # Docker-based integration test scripts
 ```
 
-The scanner itself is the shared [`kit/secretscan`](../../kit/secretscan/README.md) package at the repo root:
+The scanner itself is the shared [`kit/secretscan`](https://github.com/mad01/thismoon/blob/main/kit/secretscan/README.md) package. It lives in the [thismoon](https://github.com/mad01/thismoon) repo and comes in through the `github.com/mad01/thismoon` module:
 
 ```
 kit/secretscan/
@@ -807,13 +827,14 @@ make test-integration
 | `test_hook_uninstall` | Hook is removed and backup is restored |
 | `test_hook_install_all` | Hooks are installed across multiple repos |
 | `test_scan_staged` | Only staged files are scanned in `--staged` mode |
+| `test_history_scan` | `history scan` finds a secret that was committed in the past and removed again |
+| `test_history_clean` | `history clean` rewrites a secret buried in history |
 
 See [`CLAUDE.md`](CLAUDE.md) for the module layout and domain vocabulary in [`CONTEXT.md`](CONTEXT.md).
 
 ## License
 
-BSD-3-Clause via the repo root [LICENSE](../../LICENSE); no per-file
-headers, the root license covers the whole monorepo.
+MIT License. See [LICENSE](LICENSE).
 
 ## Docs
 
@@ -824,3 +845,5 @@ headers, the root license covers the whole monorepo.
 - [CONTEXT](CONTEXT.md): domain vocabulary (allowlist vs safe references vs blocked name)
 - [history-clean](docs/history-clean.md): walkthrough of the history rewrite
 - [working-on-it](docs/working-on-it.md): hands-on guide to adding and tuning detection rules
+- [releasing](docs/releasing.md): how a release is cut and how to verify a download
+- [decision records](docs/adr/): why staged scans fail closed, why the history rewrite is native, and whose repo file may suppress

@@ -1,0 +1,28 @@
+# suspenders
+
+> An offline git secret scanner and hook manager. suspenders blocks a commit that carries a secret or an internal name, scans the full history of a repo, and can rewrite that history to remove a secret that already landed. Everything runs on local git data.
+
+One Go module, `github.com/mad01/suspenders`, under the MIT license. Releases carry a binary for macOS on Apple Silicon. Build it from a checkout with `make build`, or let [ralph](https://github.com/mad01/ralph) install it from the recipe in this repo. The binary prints its agent-facing docs with `suspenders docs`.
+
+## Docs
+
+- [README](https://raw.githubusercontent.com/mad01/suspenders/main/README.md): what each command does, the install, the config file, and the detection rule list
+- [Operating](https://raw.githubusercontent.com/mad01/suspenders/main/operating.md): how `suspenders` runs in a hook, where its config lives, its failure modes and the first moves when a commit is blocked
+- [Configuration](https://raw.githubusercontent.com/mad01/suspenders/main/config.md): every key of the global config and of a repo's `.suspenders.yaml`
+- [Architecture](https://raw.githubusercontent.com/mad01/suspenders/main/architecture.md): the packages, the data flow of a scan, a hook run and a history rewrite, and what is stored
+- [Why](https://raw.githubusercontent.com/mad01/suspenders/main/why.md): the problem suspenders solves, why it has this shape, and its non-goals
+- [Vocabulary](https://raw.githubusercontent.com/mad01/suspenders/main/CONTEXT.md): the terms, such as allowlist, safe reference and blocked name
+- [History clean](https://raw.githubusercontent.com/mad01/suspenders/main/docs/history-clean.md): how to remove a secret from history, step by step
+- [Working on it](https://raw.githubusercontent.com/mad01/suspenders/main/docs/working-on-it.md): how to add or tune a rule, and debug a false positive or a missed secret
+- [Releasing](https://raw.githubusercontent.com/mad01/suspenders/main/docs/releasing.md): how a release is cut, and how to verify a download with cosign
+- [Security](https://raw.githubusercontent.com/mad01/suspenders/main/SECURITY.md): how to report a vulnerability
+
+## Recipe
+
+- [Recipe notes](https://raw.githubusercontent.com/mad01/suspenders/main/recipes/suspenders/CLAUDE.md): what the ralph recipe installs and how a dotfiles repo uses it as a recipe source
+
+## Decision records
+
+- [0001](https://raw.githubusercontent.com/mad01/suspenders/main/docs/adr/0001-fail-closed-staged-scanning.md): a staged file that cannot be read blocks the commit
+- [0002](https://raw.githubusercontent.com/mad01/suspenders/main/docs/adr/0002-native-history-rewrite.md): history clean has its own rewrite and does not wrap git-filter-repo
+- [0003](https://raw.githubusercontent.com/mad01/suspenders/main/docs/adr/0003-repo-file-suppresses-only-in-trusted-repos.md): a repo's `.suspenders.yaml` suppresses only in a repo the user trusts

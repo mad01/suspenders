@@ -15,9 +15,9 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/mad01/suspenders/internal/config"
 	"github.com/mad01/thismoon/kit/repofind"
 	"github.com/mad01/thismoon/kit/secretscan"
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
 )
 
 // Finding represents a blocked name found by a guard check. A staged-diff
@@ -32,7 +32,7 @@ type Finding struct {
 
 // SkippedFile records a tracked file CheckDir did not read, with the reason
 // (too large, unreadable, a submodule pointer). A skip is surfaced, never
-// silent (tools/suspenders/docs/adr/0001).
+// silent (docs/adr/0001).
 type SkippedFile struct {
 	Path   string
 	Reason string
@@ -399,14 +399,14 @@ func (g *Guard) contentFindings(
 ) ([]Finding, error) {
 	abs := filepath.Join(repoPath, f.rel)
 	// Lstat, so a symlink is never followed: git tracks its link text, not
-	// what it points to (tools/suspenders/docs/adr/0001).
+	// what it points to (docs/adr/0001).
 	info, err := os.Lstat(abs)
 	if err != nil {
 		g.reportSkip(abs, "unreadable: "+err.Error())
 		return nil, nil
 	}
 	// A checked-out submodule is a folder, which the read below fails
-	// on (tools/suspenders/docs/adr/0001).
+	// on (docs/adr/0001).
 	if f.gitlink && !info.Mode().IsRegular() {
 		g.reportSkip(abs, "submodule pointer, not scanned")
 		return nil, nil
@@ -478,7 +478,7 @@ func lineFindings(matcher *Matcher, rel string, content []byte) []Finding {
 			continue
 		}
 		// Dedup per line by exact string; distinct casings stay
-		// distinct (tools/suspenders/docs/adr/0002).
+		// distinct (docs/adr/0002).
 		seen := make(map[string]bool, len(matches))
 		for _, m := range matches {
 			if seen[m] {

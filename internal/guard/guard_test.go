@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mad01/thismoon/tools/suspenders/internal/config"
+	"github.com/mad01/suspenders/internal/config"
 )
 
 func initGitRepo(t *testing.T, path string) {
