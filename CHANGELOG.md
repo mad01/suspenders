@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/mad01/suspenders/compare/v1.0.0...v1.1.0) (2026-12-28)
+
+
+### Features
+
+* build, test and release from this repo ([#1](https://github.com/mad01/suspenders/issues/1)) ([818f78b](https://github.com/mad01/suspenders/commit/818f78bd916692483c83e0ce5b19953fff1d93ae))
+
 ## [1.0.0](https://github.com/mad01/thismoon/compare/suspenders/v0.13.0...suspenders/v1.0.0) (2026-12-18)
 
 
