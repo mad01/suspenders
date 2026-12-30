@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/mad01/moon-kit/secretscan"
 	"github.com/mad01/suspenders/cmd/suspenders/commands"
-	"github.com/mad01/thismoon/kit/secretscan"
 )
 
 func main() {

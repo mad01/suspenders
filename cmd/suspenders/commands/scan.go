@@ -10,10 +10,10 @@ import (
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 
+	"github.com/mad01/moon-kit/repofind"
+	"github.com/mad01/moon-kit/secretscan"
 	"github.com/mad01/suspenders/internal/config"
 	"github.com/mad01/suspenders/internal/guard"
-	"github.com/mad01/thismoon/kit/repofind"
-	"github.com/mad01/thismoon/kit/secretscan"
 )
 
 // skipCollector accumulates files the scanner or guard skipped (too large,

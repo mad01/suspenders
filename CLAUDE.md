@@ -25,7 +25,7 @@ cmd/suspenders/
                              suspenders config init: writes a default config
                              file — the only path that creates one
     docs.go                  suspenders docs: prints the embedded operating doc
-                             (operating.md, rendered via kit/agentdoc from the
+                             (operating.md, rendered via moon-kit/agentdoc from the
                              component root's embed.go + facts.go)
     version.go               suspenders version: bare token, or -o json for the
                              four-key build metadata object (shared buildinfo package)
@@ -33,9 +33,9 @@ cmd/suspenders/
 internal/
   config/
     config.go                Config struct (YAML), Load/LoadFrom, Path/PathFor
-                             (kit/confdir; --config and $SUSPENDERS_CONFIG),
+                             (moon-kit/confdir; --config and $SUSPENDERS_CONFIG),
                              WithDefaults, Write, ExpandPath; LoadFrom reads the
-                             guard.include names files via kit/internalnames
+                             guard.include names files via moon-kit/internalnames
                              Types: ScanConfig, GuardConfig, HistoryConfig, ExternalHook, HooksConfig
   gittest/
     gittest.go               TestMain body for packages whose tests run git: drops
@@ -44,7 +44,7 @@ internal/
   guard/
     guard.go                 Internal-reference guard: CollectNames, Check (staged diff),
                              CheckDir (tracked working-tree files), StagedFiles
-                             Walks workspace dirs via kit/repofind, regex match on content
+                             Walks workspace dirs via moon-kit/repofind, regex match on content
     staged.go                Staged reads for Check: the raw file list (paths are checked
                              too), the plain patch, and the blobs git shows as binary,
                              judged by content (NUL in the first 8000 bytes)
@@ -67,10 +67,10 @@ internal/
 
 recipes/suspenders/          the ralph recipe: builds and installs the binary
 docs/adr/                    decision records for this repo (see Decision records)
-go.mod                       module github.com/mad01/suspenders; kit/ and buildinfo
-                             come from the github.com/mad01/thismoon module
+go.mod                       module github.com/mad01/suspenders; the shared packages
+                             come from the github.com/mad01/moon-kit module
 
-thismoon kit/secretscan/     the scanner, in the thismoon repo (shared package)
+moon-kit secretscan/         the scanner, in the moon-kit repo (shared package)
   rules.go                   86 content rules (DefaultRules) + 7 filename rules (DefaultFileRules)
                              Rule fields: MinEntropy, ExcludeFiles, SkipOverlapping, Filter
   scanner.go                 New, ScanDir, ScanStaged (reads the index through staged.go),
@@ -83,20 +83,20 @@ thismoon kit/secretscan/     the scanner, in the thismoon repo (shared package)
 ```
 
 The secret scanner lives in the shared
-`github.com/mad01/thismoon/kit/secretscan` package so other components can
-scan with the same rules. It lives in the thismoon repo, and so do its
+`github.com/mad01/moon-kit/secretscan` package so other components can
+scan with the same rules. It lives in the moon-kit repo, and so do its
 tests: a rule change lands there first, and this repo picks it up with a
 bump of the module in `go.mod` (docs/working-on-it.md has the steps).
 
 Repository discovery and remote parsing live in the shared
-`github.com/mad01/thismoon/kit/repofind` package (Find with 32 concurrent
+`github.com/mad01/moon-kit/repofind` package (Find with 32 concurrent
 workers, IsRepo, InsideWorkTree, ParseRemote, and GitCommand, the hardened
 git runner the scanner and guard use). It is shared with belt so the
 pre-commit guard and the write-time firewall derive the same names. Both
 read their hand-written name lists from the same names files through
-`github.com/mad01/thismoon/kit/internalnames`
+`github.com/mad01/moon-kit/internalnames`
 ([thismoon ADR-0016](https://github.com/mad01/thismoon/blob/main/docs/adr/0016-internal-names-one-source.md)). Blocked-
-commit events go through `github.com/mad01/thismoon/kit/notify`
+commit events go through `github.com/mad01/moon-kit/notify`
 (`EmitSync`; the hook process exits immediately after).
 
 ## How it works
@@ -119,7 +119,7 @@ Any non-zero exit from a step blocks the git operation (for pre-commit) or logs 
 
 ### Conventions
 
-- Config: YAML via `gopkg.in/yaml.v3`, lives at `~/.config/suspenders/config.yaml` (XDG-aware via `kit/confdir`; `--config` / `$SUSPENDERS_CONFIG` relocate it). Loading never writes: a missing file yields the in-memory defaults, and only `suspenders config init` creates one. A present-but-unparseable file is an error every command propagates, so the pre-commit hook fails closed.
+- Config: YAML via `gopkg.in/yaml.v3`, lives at `~/.config/suspenders/config.yaml` (XDG-aware via `moon-kit/confdir`; `--config` / `$SUSPENDERS_CONFIG` relocate it). Loading never writes: a missing file yields the in-memory defaults, and only `suspenders config init` creates one. A present-but-unparseable file is an error every command propagates, so the pre-commit hook fails closed.
 - CLI: `github.com/spf13/cobra`, each command in its own file, registered via `init()`
 - Enable pattern: `*bool` field; nil means enabled (backwards compat for ScanConfig, ExternalHook)
 - Hook scripts use PATH-based binary resolution (`suspenders` not absolute path)
@@ -132,7 +132,7 @@ Any non-zero exit from a step blocks the git operation (for pre-commit) or logs 
 - Guard name sources: `guard.include` lists shared names files whose `blocked_words`, `allowlist`, and `allow_phrases` append to the config's own lists at load time (`loadIncludes` in config.go). A listed file that is missing, has an unknown key, or does not parse fails the load like a broken config, so the hook fails closed. Per-repo overrides layer on top of the merged lists.
 - `guard.allow_phrases` are blanked out of the checked content (single space) before name matching, in `Matcher.Find`, so the staged-diff check, `scan`, and both history commands honor them the same way
 - Guard exemption: repos inside `guard.workspace_dirs` or whose org/repo name matches a top-level `exclude` glob are never guard-blocked (`guardExempt` in commands/hook.go, used by hook run, scan, and history); name collection is unaffected
-- Repository discovery via the shared `kit/repofind` package, which walks dirs concurrently and extracts org/repo from remotes; each repo contributes its org and repo name as separate blocked names
+- Repository discovery via the shared `moon-kit/repofind` package, which walks dirs concurrently and extracts org/repo from remotes; each repo contributes its org and repo name as separate blocked names
 - Glob matching for excludes and repo filters via `github.com/gobwas/glob`
 
 ## Configuration
@@ -195,7 +195,7 @@ make lint                # run golangci-lint
 make fmt                 # format source with golines & gofumpt
 ```
 
-Build metadata is embedded via `-ldflags` into the shared `github.com/mad01/thismoon/buildinfo` package by `buildinfo.mk` (short HEAD commit, full commit, the newest `v*` tag, and the build time). It is read by `suspenders version` and printed at the top of `suspenders doctor`.
+Build metadata is embedded via `-ldflags` into the shared `github.com/mad01/moon-kit/buildinfo` package by `buildinfo.mk` (short HEAD commit, full commit, the newest `v*` tag, and the build time). It is read by `suspenders version` and printed at the top of `suspenders doctor`.
 
 ## Commands
 
@@ -218,7 +218,7 @@ Build metadata is embedded via `-ldflags` into the shared `github.com/mad01/this
   printed by `suspenders docs`): the hook pipeline, blocked-commit failure
   modes, the overrides that exist, and version-skew checks. Keep those facts
   there, not here.
-- **Version probe convention.** `suspenders version -o json` returns the shared four-key build metadata object (`version`, `commit`, `tag`, `build_time`, every key present and `""` when unknown) from `github.com/mad01/thismoon/buildinfo`. Plain `suspenders version` stays a bare token — status parses it as one; it used to print `suspenders <sha>` (two tokens), which broke that convention, so anything still parsing the old two-token line needs updating.
+- **Version probe convention.** `suspenders version -o json` returns the shared four-key build metadata object (`version`, `commit`, `tag`, `build_time`, every key present and `""` when unknown) from `github.com/mad01/moon-kit/buildinfo`. Plain `suspenders version` stays a bare token — status parses it as one; it used to print `suspenders <sha>` (two tokens), which broke that convention, so anything still parsing the old two-token line needs updating.
 - **Keep the fixture-bearing files real.** The root `.suspenders.yaml` suppresses scan findings in the files it names: three Go test files and the `run_test.sh` of `test_history_scan`, `test_hook_blocks_secret` and `test_scan_staged`. The sample key in `README.md` is allowed by its exact value, so any other finding in a README still shows. A new test file with samples needs its own line there and in `.github/secret_scanning.yml`; a new README sample needs an `allowlist` entry. These are secret-shaped fixtures by design; don't replace them with dummy values, or the tests stop exercising real detection. That file counts only on a machine whose config lists `github.com/mad01/suspenders` (or `github.com/mad01/*`) under `trusted_repos`; anywhere else the scan and the pre-commit hook report the samples.
 
 ## Decision records

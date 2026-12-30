@@ -29,13 +29,13 @@ tests/integration/   Docker-based end-to-end hook tests
 recipes/suspenders/  the ralph recipe: builds and installs the binary
 ```
 
-Three shared packages come from the `github.com/mad01/thismoon` module:
+Three shared packages come from the `github.com/mad01/moon-kit` module:
 
-- [`kit/secretscan`](https://github.com/mad01/thismoon/tree/main/kit/secretscan): the scanner. 86 content rules and 7 filename rules, entropy gating,
+- [`secretscan`](https://github.com/mad01/moon-kit/tree/main/secretscan): the scanner. 86 content rules and 7 filename rules, entropy gating,
   per-repo ignore handling, the Finding type and redaction.
-- [`kit/repofind`](https://github.com/mad01/thismoon/tree/main/kit/repofind): concurrent repository discovery (32 workers), remote
+- [`repofind`](https://github.com/mad01/moon-kit/tree/main/repofind): concurrent repository discovery (32 workers), remote
   parsing and the hardened git runner.
-- [`kit/internalnames`](https://github.com/mad01/thismoon/tree/main/kit/internalnames): the reader for shared names files.
+- [`internalnames`](https://github.com/mad01/moon-kit/tree/main/internalnames): the reader for shared names files.
 
 ## Data flow
 
@@ -88,7 +88,7 @@ json]` (the bare version token, or the four-key build metadata object shared
 with the thismoon tools).
 
 Config surfaces: the global YAML file, the shared names files it lists under
-`guard.include` (read through `kit/internalnames`), the per-repo override
+`guard.include` (read through `internalnames`), the per-repo override
 file, and the inline `suspenders:ignore` line marker. The guard section is
 shaped like belt's `internal_names` section on purpose and both tools
 include the same names files, but neither reads the other's config

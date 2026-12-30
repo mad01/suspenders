@@ -11,7 +11,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/mad01/thismoon/kit/repofind"
+	"github.com/mad01/moon-kit/repofind"
 )
 
 // stagedFilter lists the staged changes the guard checks: added, copied,

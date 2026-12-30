@@ -12,10 +12,10 @@ import (
 	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 
+	"github.com/mad01/moon-kit/secretscan"
 	"github.com/mad01/suspenders/internal/config"
 	"github.com/mad01/suspenders/internal/guard"
 	"github.com/mad01/suspenders/internal/history"
-	"github.com/mad01/thismoon/kit/secretscan"
 )
 
 // commitMessagePath is the pseudo-path findings in commit messages carry.

@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mad01/moon-kit/secretscan"
 	"github.com/mad01/suspenders/internal/config"
 	"github.com/mad01/suspenders/internal/history"
-	"github.com/mad01/thismoon/kit/secretscan"
 )
 
 // TestAddBlocked_keepsDistinctCasings pins the collection rule for the

@@ -48,7 +48,7 @@ Each release carries:
 - `checksums.txt.bundle`: a cosign keyless signature over `checksums.txt`,
   signed with the workflow's GitHub OpenID Connect (OIDC) identity.
 
-The build sets the four variables of the `github.com/mad01/thismoon/buildinfo`
+The build sets the four variables of the `github.com/mad01/moon-kit/buildinfo`
 package that `buildinfo.mk` sets, with release values:
 
 | Variable | Release build |
@@ -95,7 +95,7 @@ The workflows depend on this repo configuration:
   never run `ci.yml`. The minted token expires within the hour.
 - Dependabot security updates on. `.github/dependabot.yml` adds weekly version
   updates, one grouped PR per ecosystem, at least three days after a release.
-  `github.com/mad01/thismoon` skips that wait.
+  `github.com/mad01/moon-kit` skips that wait.
 - Private vulnerability reporting on: `SECURITY.md` sends reports there.
 
 To set up the App (again, if it is ever lost):

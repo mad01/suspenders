@@ -12,12 +12,12 @@ import (
 	"github.com/gobwas/glob"
 	"github.com/spf13/cobra"
 
+	"github.com/mad01/moon-kit/notify"
+	"github.com/mad01/moon-kit/repofind"
+	"github.com/mad01/moon-kit/secretscan"
 	"github.com/mad01/suspenders/internal/config"
 	"github.com/mad01/suspenders/internal/guard"
 	"github.com/mad01/suspenders/internal/hook"
-	"github.com/mad01/thismoon/kit/notify"
-	"github.com/mad01/thismoon/kit/repofind"
-	"github.com/mad01/thismoon/kit/secretscan"
 )
 
 var hookAll bool

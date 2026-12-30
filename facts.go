@@ -1,6 +1,6 @@
 package suspenders
 
-import "github.com/mad01/thismoon/kit/agentdoc"
+import "github.com/mad01/moon-kit/agentdoc"
 
 // Facts returns the mechanical facts rendered into OperatingDoc. suspenders
 // is CLI-only: no backing service (BaseURL empty) and no data store

@@ -114,14 +114,14 @@ jobs:
         with:
           go-version-file: go.mod
 
-      # The buildinfo package comes from the github.com/mad01/thismoon module;
+      # The buildinfo package comes from the github.com/mad01/moon-kit module;
       # -X sets it by import path. These are the four variables buildinfo.mk sets,
       # with the release values. checksums.txt covers the tarball, so one
       # cosign verify-blob vouches for every asset of the release.
       - name: Build the tarball
         run: |
           short_sha=$(git rev-parse --short HEAD)
-          buildinfo="github.com/mad01/thismoon/buildinfo"
+          buildinfo="github.com/mad01/moon-kit/buildinfo"
           ldflags="-X ${buildinfo}.Version=${TAG}-${short_sha}"
           ldflags="$ldflags -X ${buildinfo}.Commit=$(git rev-parse HEAD)"
           ldflags="$ldflags -X ${buildinfo}.Tag=${TAG}"

@@ -5,8 +5,8 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/mad01/moon-kit/secretscan"
 	"github.com/mad01/suspenders/internal/config"
-	"github.com/mad01/thismoon/kit/secretscan"
 )
 
 var rootCmd = &cobra.Command{
