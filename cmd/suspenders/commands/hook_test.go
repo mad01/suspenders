@@ -12,8 +12,8 @@ import (
 
 	"github.com/fatih/color"
 
+	"github.com/mad01/moon-kit/secretscan"
 	"github.com/mad01/suspenders/internal/config"
-	"github.com/mad01/thismoon/kit/secretscan"
 )
 
 // TestRunHookRun_malformedConfigFails covers finding 8: a present-but-broken

@@ -168,7 +168,7 @@ Each hook file includes a SHA-256 checksum of its body (excluding the version li
 
 The `--all` flag walks every directory in `config.yaml`'s `dirs` array, discovers git repositories with 32 concurrent workers, extracts the `org/repo` name from each remote origin URL, and filters out repos matching `exclude` globs.
 
-Discovery runs through the shared [`kit/repofind`](https://github.com/mad01/thismoon/blob/main/kit/repofind/README.md) package from the thismoon module, and suspenders uses it for two separate walks with two separate config lists:
+Discovery runs through the shared [`repofind`](https://github.com/mad01/moon-kit/blob/main/repofind/README.md) package from the moon-kit module, and suspenders uses it for two separate walks with two separate config lists:
 
 - `dirs` answers "which repos do I manage": `hook install --all` installs hooks into every repo found here (minus `exclude` globs).
 - `guard.workspace_dirs` answers "which names are internal": every repo found here contributes its org segment, repo segment, and checkout directory basename as three separate blocked names, never the combined `org/repo` form.
@@ -798,10 +798,10 @@ internal/
 tests/integration/              # Docker-based integration test scripts
 ```
 
-The scanner itself is the shared [`kit/secretscan`](https://github.com/mad01/thismoon/blob/main/kit/secretscan/README.md) package. It lives in the [thismoon](https://github.com/mad01/thismoon) repo and comes in through the `github.com/mad01/thismoon` module:
+The scanner itself is the shared [`secretscan`](https://github.com/mad01/moon-kit/blob/main/secretscan/README.md) package. It lives in the [moon-kit](https://github.com/mad01/moon-kit) repo and comes in through the `github.com/mad01/moon-kit` module:
 
 ```
-kit/secretscan/
+secretscan/
   rules.go                      # built-in detection rules
   scanner.go                    # file/directory/staged scanning, allowlist
   ignore.go                     # per-repo .suspenders.yaml suppression

@@ -14,7 +14,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/mad01/thismoon/kit/repofind"
+	"github.com/mad01/moon-kit/repofind"
 )
 
 // maxLineBytes is the longest diff or message line the walker will process.

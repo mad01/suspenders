@@ -15,9 +15,9 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/mad01/moon-kit/repofind"
+	"github.com/mad01/moon-kit/secretscan"
 	"github.com/mad01/suspenders/internal/config"
-	"github.com/mad01/thismoon/kit/repofind"
-	"github.com/mad01/thismoon/kit/secretscan"
 )
 
 // Finding represents a blocked name found by a guard check. A staged-diff

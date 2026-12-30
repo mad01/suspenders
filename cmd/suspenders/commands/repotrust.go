@@ -6,9 +6,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/mad01/moon-kit/gitloc"
+	"github.com/mad01/moon-kit/secretscan"
 	"github.com/mad01/suspenders/internal/config"
-	"github.com/mad01/thismoon/kit/gitloc"
-	"github.com/mad01/thismoon/kit/secretscan"
 )
 
 // repoTrust is whether the suppressions in a repo's .suspenders.yaml count.

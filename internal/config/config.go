@@ -16,8 +16,8 @@ import (
 	"github.com/gobwas/glob"
 	"gopkg.in/yaml.v3"
 
-	"github.com/mad01/thismoon/kit/confdir"
-	"github.com/mad01/thismoon/kit/internalnames"
+	"github.com/mad01/moon-kit/confdir"
+	"github.com/mad01/moon-kit/internalnames"
 )
 
 // Component is the config directory name suspenders owns under the XDG

@@ -1,8 +1,8 @@
 package commands
 
 import (
+	"github.com/mad01/moon-kit/agentdoc/agentcli"
 	suspenders "github.com/mad01/suspenders"
-	"github.com/mad01/thismoon/kit/agentdoc/agentcli"
 )
 
 func init() {
