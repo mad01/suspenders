@@ -1,5 +1,7 @@
 # suspenders
 
+![suspenders: a fast, offline secret scanner for git. A pixel art padlock in red suspenders stops a commit.](docs/banner.png)
+
 A fast, offline git secret scanner and hook orchestrator. Suspenders detects checked-in tokens, passwords, API keys, private keys, and certificates across your repositories. It installs git hooks that block secrets before they reach a remote, guards against leaking internal repository names into public repos, and runs user-defined hook scripts. It can also rewrite git history to remove a secret that already made it into a commit.
 
 Named for the layer it adds: [belt](https://github.com/mad01/belt) holds up the agent session, denying risky tool calls before anything reaches git; suspenders holds up git itself. Each tool reads only its own config. Both derive their internal-name list the same way from the same shared names files (`guard.include` here, `internal_names.include` in belt; [thismoon ADR-0016](https://github.com/mad01/thismoon/blob/main/docs/adr/0016-internal-names-one-source.md)), so the two layers agree by construction. belt only sees what an agent does; suspenders also catches what you type.
