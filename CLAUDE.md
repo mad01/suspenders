@@ -187,12 +187,13 @@ hooks:
 ## Build / install / test
 
 ```bash
-make check               # build, test and lint: the gate
+make check               # build, test, lint and llms: the gate
 make build              # build to ./suspenders
 make install             # install to ~/code/bin
 make test                # run unit tests
 make test-integration    # run Docker-based integration tests
 make lint                # run golangci-lint
+make llms                # check the links in llms.txt
 make fmt                 # format source with golines & gofumpt
 ```
 
@@ -237,4 +238,4 @@ This repo's records live in `docs/adr/NNNN-slug.md`, and code and docs point at 
 - `docs/history-clean.md`: step-by-step walkthrough of the history rewrite.
 - `docs/adr/0001-fail-closed-staged-scanning.md`, `docs/adr/0002-native-history-rewrite.md`, `docs/adr/0003-repo-file-suppresses-only-in-trusted-repos.md`: design decisions.
 - `docs/releasing.md`: how a release is cut, and the repo settings the workflows need.
-- `llms.txt`: the docs index; CI fails when a link in it is dead.
+- `llms.txt`: the docs index; `make llms` and CI fail when a link in it is dead.

@@ -195,6 +195,7 @@ The Docker integration suite covers install, chaining a foreign hook, blocking a
 ```sh
 make test               # unit tests
 make lint               # golangci-lint
+make llms               # links in llms.txt
 make test-integration   # Docker; run when hook behaviour changed
 ```
 
