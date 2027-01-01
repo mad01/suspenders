@@ -4,7 +4,7 @@ DEST     := $(PREFIX)/$(BIN)
 
 include buildinfo.mk
 
-.PHONY: build install resign clean test test-integration tidy fmt lint check
+.PHONY: build install resign clean test test-integration tidy fmt lint llms check
 
 build:
 	go build -ldflags "$(BUILDINFO_LDFLAGS)" -o $(BIN) ./cmd/suspenders
@@ -52,5 +52,8 @@ lint:
 clean:
 	rm -f $(BIN)
 
+llms:
+	@./.github/scripts/llms-check.sh
+
 # The gate: a change is done when this passes after the last edit.
-check: build test lint
+check: build test lint llms

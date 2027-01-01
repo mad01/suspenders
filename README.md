@@ -777,6 +777,7 @@ make install            # install to ~/code/bin
 make test               # run unit tests
 make test-integration   # run Docker-based integration tests
 make lint               # run golangci-lint
+make llms               # check the links in llms.txt
 make fmt                # format source with golines and gofumpt
 make clean              # remove the built binary
 ```
