@@ -187,6 +187,7 @@ hooks:
 ## Build / install / test
 
 ```bash
+make check               # build, test and lint: the gate
 make build              # build to ./suspenders
 make install             # install to ~/code/bin
 make test                # run unit tests
@@ -194,6 +195,8 @@ make test-integration    # run Docker-based integration tests
 make lint                # run golangci-lint
 make fmt                 # format source with golines & gofumpt
 ```
+
+A change is done when `make check` passes after the last edit. Report its last lines and its exit code.
 
 Build metadata is embedded via `-ldflags` into the shared `github.com/mad01/moon-kit/buildinfo` package by `buildinfo.mk` (short HEAD commit, full commit, the newest `v*` tag, and the build time). It is read by `suspenders version` and printed at the top of `suspenders doctor`.
 
